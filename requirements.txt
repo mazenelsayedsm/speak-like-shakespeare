@@ -1,0 +1,18 @@
+# Versions below are what the notebook's install cell gave in December 2026.
+unsloth==2026.12.6
+unsloth_zoo==2026.12.5
+transformers==5.18.0
+trl==1.19.0
+peft==0.22.0
+accelerate==1.16.0
+bitsandbytes==0.50.2
+datasets==4.8.5
+huggingface_hub==1.33.0
+sentence-transformers==5.7.0
+scipy==1.16.3
+pandas==2.2.3
+numpy==2.4.6
+matplotlib==3.10.0
+tqdm==4.67.3
+gradio==6.33.0
+pillow==13.0.0

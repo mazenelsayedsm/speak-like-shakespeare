@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Secrets - never commit tokens
+.env
+*.token
+hf_token*
+
+# Large files: models, checkpoints, full datasets
+checkpoints/
+adapters/
+style_classifier/
+data/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+
+# Library caches
+unsloth_compiled_cache/
+.gradio/
+flagged/
+wandb/
+
+# OS
+.DS_Store
+Thumbs.db

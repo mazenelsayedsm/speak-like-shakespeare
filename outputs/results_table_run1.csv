@@ -1,0 +1,6 @@
+,Style prob ↑,Shakespearean % ↑,Archaic density,Meaning kept ↑,Correctness (judge) ↑,Clear failures % ↓,Readability (judge) ↑,Cut off % ↓,Length vs human,Top opening
+A. No prompt,0.01,0.0,0.0,0.7,4.34,4.0,4.96,72.0,3.75,the (24%)
+B. Style prompt,0.8,97.5,0.08,0.5,4.54,1.0,4.66,71.5,5.16,hark (100%)
+B2. Style prompt + 'be short',0.87,94.0,0.11,0.51,4.2,5.5,4.77,0.0,1.26,hark (96%)
+C. Few-shot,0.75,84.5,0.07,0.55,4.53,3.0,4.7,6.0,2.71,hark (97%)
+D. Fine-tuned (ours),0.51,46.5,0.06,0.64,4.22,8.5,4.66,0.0,1.43,hearken (16%)

@@ -1,0 +1,13 @@
+metric,comparison,mean D,mean other,p-value,significant (p<0.05)
+style_prob,D vs A,0.5102,0.0076,0.0,True
+style_prob,D vs B,0.5102,0.7973,0.0,True
+style_prob,D vs B2,0.5102,0.8683,0.0,True
+style_prob,D vs C,0.5102,0.749,0.0,True
+similarity,D vs A,0.6445,0.7033,0.0,True
+similarity,D vs B,0.6445,0.5012,0.0,True
+similarity,D vs B2,0.6445,0.5081,0.0,True
+similarity,D vs C,0.6445,0.5456,0.0,True
+judge_correct,D vs A,4.215,4.335,0.0431,True
+judge_correct,D vs B,4.215,4.54,0.0,True
+judge_correct,D vs B2,4.215,4.195,0.7434,False
+judge_correct,D vs C,4.215,4.525,0.0,True
