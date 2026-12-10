@@ -4,8 +4,6 @@ Teaching a small language model to answer questions in Shakespeare's voice, and 
 
 Machine Learning course project, December 2026.
 
-![Gradio demo](figures/demo.gif)
-
 > **Q:** How did Dorothy reach Oz?
 >
 > **Fine-tuned model:** A tornado doth carry Dorothy and her companions from the land of Kansas into the realm of Oz.
@@ -33,7 +31,7 @@ This is sequence-level knowledge distillation, with one change: the teacher neve
 
 **Training.** QLoRA with Unsloth: base model frozen in 4-bit NF4, LoRA rank 16 / alpha 16 on the attention and MLP layers (about 35M trainable parameters, 0.44% of the model). AdamW 8-bit, learning rate 2e-4, effective batch size 8, 2 epochs (396 steps). The loss is computed on the answer tokens only.
 
-![Training and validation loss](figures/loss_curve.png)
+![Training and validation loss](outputs/loss_curve_run1.png)
 
 Validation loss went from 1.90 to 1.79 during the first epoch and stayed flat in the second, so one epoch would have been enough.
 
@@ -68,6 +66,8 @@ How each answer was scored:
 | C · few-shot | 0.75 | 0.55 | 4.53 | 3.0% | 6% | 2.71× | 97% |
 | D · fine-tuned | 0.51 | 0.64 | 4.22 | 8.5% | **0%** | 1.43× | **16%** |
 
+![Results by system](outputs/results_chart_run1.png)
+
 *Clear errors* = answers the judge graded 1 or 2. *Same opening* = share of answers that start with that system's most common first word.
 
 What I took from this:
@@ -92,7 +92,7 @@ An example (question: *"What are five fun ideas for a first date?"*):
 > 4. Take a stroll through a park, where thou mayest share a picnic.
 > 5. Attend a live show, such as a play or a concert.
 
-More good and bad examples are in [`results/examples.md`](results/examples.md).
+More good and bad examples are in [`outputs/examples.md`](outputs/examples.md).
 
 ## Running it
 
@@ -104,40 +104,48 @@ Everything is in one notebook, [`shakespeare_llm.ipynb`](shakespeare_llm.ipynb).
 2. Add the token as a secret named `HF_TOKEN` (Colab: key icon on the left; Kaggle: Add-ons → Secrets, and tick it for the notebook). Never paste the token into a cell.
 3. Pick a GPU runtime (T4 is enough) and run the cells in order.
 
-| Step | What it does |
+| Section | What it does |
 |---|---|
-| 0 | Install packages |
-| 1 | Settings, paths, prompts, Hugging Face login |
-| 2 | Shared helpers (loading, chat formatting, batched resumable generation, style word counter) |
-| 3 | Load Dolly, filter, split into test / validation / training pool, leakage check |
-| 4 | Teacher rewrites (Gemma 4 12B) |
-| 5 | Clean the rewrites, build `train.jsonl` and `val.jsonl` |
-| 6 | Baseline answers A, B, B2, C |
-| 7 | QLoRA fine-tuning |
-| 8 | Answers from the fine-tuned model (D) |
-| 9 | Train the DistilBERT style classifier |
-| 10 | Automatic scores (style, similarity, length) |
-| 11 | LLM judge (Qwen 2.5 7B) |
-| 12 | Results table, significance tests, charts, examples |
-| 13 | Gradio demo: base vs fine-tuned side by side, with a B / B2 switch |
+| 00 | Install packages |
+| 01 | Settings, paths, prompts, Hugging Face login |
+| 02 | Shared helpers: model loading, chat formatting, batched resumable generation, style metrics |
+| 03 | The systems being compared (A, B, B2, C, D) |
+| 04 | Load Dolly, filter, split into test / validation / training pool, leakage check |
+| 05 | Teacher rewrites with Gemma 4 12B (knowledge distillation) |
+| 06 | Clean the rewrites and build the training set |
+| 07 | Baseline answers A, B, B2, C |
+| 08 | QLoRA fine-tuning |
+| 09 | The fine-tuned model (D) answers the test questions |
+| 10 | Train the DistilBERT style classifier |
+| 11 | Automatic scores: style, meaning similarity, length |
+| 12 | LLM judge (Qwen 2.5 7B) |
+| 13 | Results table, significance tests, charts, examples |
+| 14 | Gradio demo: base vs fine-tuned side by side, with a B / B2 switch |
 
 Some practical notes, learned the hard way:
 
 - **Runtime.** The whole pipeline takes several hours on a free T4, so I ran it over several sessions. Every generation step appends to a JSONL file on Google Drive after each batch and continues where it stopped after a disconnect.
-- **GPU memory.** Only load one model on the GPU at a time. After a kernel restart, run Step 1 and Step 2, then jump to the step you need.
-- **Kaggle.** Install packages, restart the kernel, then run the rest. If you get a Pillow `_imaging` error, force-reinstall Pillow and restart. The Drive paths in Step 1 need to be changed to `/kaggle/working`.
+- **GPU memory.** Only load one model on the GPU at a time. After a kernel restart, run sections 01 and 02, then jump to the section you need.
+- **Kaggle.** Install packages, restart the kernel, then run the rest. If you get a Pillow `_imaging` error, force-reinstall Pillow and restart. The Drive paths in section 01 need to be changed to `/kaggle/working`.
 
-The trained adapter is on Hugging Face: [`https://huggingface.co/addidas9876/gemma-4-e4b-shakespeare-lora`].
+The trained adapter is on Hugging Face: [addidas9876/gemma-4-e4b-shakespeare-lora](https://huggingface.co/addidas9876/gemma-4-e4b-shakespeare-lora).
 
 ## Repository layout
 
 ```
-shakespeare_llm.ipynb    full pipeline
+shakespeare_llm.ipynb    full pipeline, with the outputs of my run
 requirements.txt
-results/                 result tables, significance tests, cleaning report, examples
-figures/                 loss curve, charts, demo recording
-data_samples/            a few training examples (the notebook regenerates the full set)
-docs/                    presentation slides
+MODEL_CARD.md            model card of the LoRA adapter on Hugging Face
+outputs/
+  answers_*.jsonl        answers of each system to the 200 test questions
+  judge_run1.jsonl       raw grades from the LLM judge
+  scores_run1.csv        every score for every answer
+  results_table_run1.csv
+  significance_run1.csv  Wilcoxon tests, D against each other system
+  cleaning_report.csv    why teacher rewrites were rejected
+  examples.md            good examples and failure cases
+  *.png                  loss curve and results chart
+Chat_Like_Shakespeare_…pdf   presentation slides
 ```
 
 The full generated dataset, checkpoints and adapter weights are not in this repo because of their size.
@@ -154,7 +162,7 @@ Next things I would try: a stronger-style dataset compared against B2, fine-tuni
 
 ## Credits
 
-- Dataset: [databricks-dolly-15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) (CC BY-SA 3.0). The rewritten examples in `data_samples/` are derived from it and share that licence.
+- Dataset: [databricks-dolly-15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) (CC BY-SA 3.0). The question and answer files in `outputs/` are derived from it and share that licence.
 - Shakespeare corpus: Xu, Ritter, Dolan, Grishman and Cherry (2012), *Paraphrasing for Style*, COLING.
 - Models: [Gemma 4](https://huggingface.co/google/gemma-4-E4B-it) (Google DeepMind, Apache 2.0), Qwen 2.5 7B Instruct, DistilBERT, all-MiniLM-L6-v2.
 - Libraries: Unsloth, Hugging Face Transformers, TRL, PEFT, sentence-transformers, SciPy, Gradio.
